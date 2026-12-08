@@ -5,8 +5,8 @@ package facetdb
 */
 import "C"
 
-// An error from facetdb, identified by its name (the C API's error codes
-// aren't stable between builds). Compare with errors.Is and the Err values:
+// An error from facetdb, identified by its name. Compare with errors.Is and
+// the Err values:
 // errors.Is(err, facetdb.ErrUnknownSortField). Errors without an Err value
 // are still *Error.
 type Error struct {
@@ -50,10 +50,9 @@ var (
 	// text fields.
 	ErrInvalidTextFields = &Error{Name: "InvalidTextFields"}
 	// A Query.Text on a database without Config.TextFields.
-	ErrNoTextFields  = &Error{Name: "NoTextFields"}
+	ErrNoTextFields = &Error{Name: "NoTextFields"}
+	// A patch's removed facets are more than 4GB together.
 	ErrPatchTooLarge = &Error{Name: "PatchTooLarge"}
-	// A document's facets are more than 4GB together.
-	ErrDocumentTooLarge = &Error{Name: "DocumentTooLarge"}
 
 	// A payload longer than MaxPayloadLen.
 	ErrPayloadTooLong = &Error{Name: "PayloadTooLong"}
@@ -93,7 +92,7 @@ func init() {
 		ErrFacetTooLong, ErrNameTooLong, ErrInvalidSortValue, ErrUnknownSortField,
 		ErrIsolatedFacet, ErrInvalidIsolatedPattern, ErrInvalidHierarchy, ErrPatchTooLarge,
 		ErrInvalidFacetName, ErrInvalidHierarchySep, ErrTooManyTextFields, ErrNoTextFields,
-		ErrInvalidTextFields, ErrDocumentTooLarge,
+		ErrInvalidTextFields,
 		ErrPayloadTooLong, ErrInvalidJSON, ErrPayloadsNotJSON, ErrInvalidPayloadMode, ErrResultTooLarge,
 		ErrInvalidKey, ErrKeyTooLong, ErrWrongIDMode, ErrIDModeMismatch,
 		ErrUnsupportedFormat, ErrInvalidData, ErrStorageLocked, ErrStorageFull,

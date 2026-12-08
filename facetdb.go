@@ -212,7 +212,7 @@ type DB struct {
 
 func Open(config Config) (*DB, error) {
 	lists := [][]string{config.SortFields, config.Isolated, config.TextFields, config.TextCategories, config.TextAttributes}
-	size := len(config.Path) + 1
+	size := len(config.Path)
 	for _, list := range lists {
 		for _, s := range list {
 			size += len(s)
@@ -230,7 +230,7 @@ func Open(config Config) (*DB, error) {
 	textAttributes := a.strs(config.TextAttributes)
 
 	c := C.facetdb_config{
-		db_path:             a.cstr(config.Path),
+		db_path:             a.str(config.Path),
 		hierarchy_sep:       C.char(config.HierarchySep),
 		sort_fields:         pin(&a, sortFields),
 		sort_fields_len:     C.uint32_t(len(sortFields)),

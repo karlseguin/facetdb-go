@@ -87,17 +87,18 @@ Errors are compared with `errors.Is(err, facetdb.ErrUnknownSortField)`.
 ## Building
 
 The package links `libfacetdb.a` statically, so programs using it are a single
-binary. Build the library from a facetdb checkout first (needs zig and
-`llvm-objcopy`):
+binary. The libraries are committed in `lib/<goos>_<goarch>/`, so `go get`
+needs nothing else. They're the facetdb release named in `FACETDB_VERSION`. To
+change them:
 
 ```sh
-scripts/build-lib            # from ../facetdb, ReleaseFast
-scripts/build-lib ~/src/facetdb -Doptimize=Debug
+scripts/build-lib                    # download FACETDB_VERSION's release (needs curl)
+scripts/build-lib --local            # build ../facetdb, ReleaseFast (needs zig and llvm-objcopy)
+scripts/build-lib --local ~/src/facetdb -Doptimize=Debug
 ```
 
-It goes in `lib/<goos>_<goarch>/` (not committed), and the header in `include/`.
-It also writes `libversion.go`, the libraries' checksum as the exported
-`LibVersion`. Go doesn't notice a changed library otherwise: a program built
+It also copies the header into `include/` and writes `libversion.go`, the
+release (or `local`) and the libraries' checksum as the exported `LibVersion`. Go doesn't notice a changed library otherwise: a program built
 again to the same path would keep linking the old one.
 Only `facetdb_*` symbols are global in the archive, so a program can also link
 its own SQLite (e.g. mattn/go-sqlite3).

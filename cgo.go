@@ -21,8 +21,7 @@ type args struct {
 	buf    []byte
 }
 
-// size is the total length of the strings str and cstr will be given (cstr
-// counts one more byte for the terminator).
+// size is the total length of the strings str will be given.
 func (a *args) init(size int) {
 	if size > 0 {
 		a.buf = make([]byte, 0, size)
@@ -47,12 +46,6 @@ func (a *args) strs(list []string) []C.facetdb_string {
 }
 
 // A null-terminated copy.
-func (a *args) cstr(s string) *C.char {
-	start := a.append(s)
-	a.buf = append(a.buf, 0)
-	return (*C.char)(unsafe.Pointer(&a.buf[start]))
-}
-
 func (a *args) append(s string) int {
 	start := len(a.buf)
 	if start+len(s) > cap(a.buf) {
