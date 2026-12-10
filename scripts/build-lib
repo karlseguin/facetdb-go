@@ -2,7 +2,8 @@
 # Puts libfacetdb.a for each supported platform into lib/<goos>_<goarch>/, and
 # its header into include/. By default they come from the facetdb release named
 # in FACETDB_VERSION (needs curl). With --local they're built from a facetdb
-# checkout instead (default: ../facetdb; needs zig and llvm-objcopy).
+# checkout instead (default: ../facetdb; needs zig and llvm-objcopy), for
+# linux_amd64 only: the other platforms' libraries are left as they are.
 #
 #   scripts/build-lib
 #   scripts/build-lib --local [path/to/facetdb] [-Doptimize=...]
@@ -19,6 +20,8 @@ if [ "${1:-}" = "--local" ]; then
 	SRC=$(cd "${1:-$ROOT/../facetdb}" && pwd)
 	shift || true
 	OPTIMIZE=${*:--Doptimize=fast}
+	# keeps libfacetdb's debug info, so profiles show source lines
+	OPTIMIZE="$OPTIMIZE -Dstrip-debug=false"
 	VERSION=local
 else
 	VERSION=$(<"$ROOT/FACETDB_VERSION")
@@ -58,6 +61,9 @@ PLATFORMS=(
 	"darwin_amd64 x86_64-macos macos-x86_64"
 	"darwin_arm64 aarch64-macos macos-aarch64"
 )
+if [ "$VERSION" = local ]; then
+	PLATFORMS=("${PLATFORMS[0]}")
+fi
 
 for p in "${PLATFORMS[@]}"; do
 	read -r dir target platform <<<"$p"
