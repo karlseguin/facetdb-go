@@ -393,13 +393,10 @@ func (db *DB) Query(q Query) (*Result, error) {
 			limit:       C.uint32_t(f.Limit),
 			min_count:   C.uint32_t(f.MinCount),
 			order:       C.FACETDB_ORDER_NAME,
-			disjunctive: 1,
+			conjunctive: cbool(f.Conjunctive),
 		}
 		if f.ByCount {
 			facets[i].order = C.FACETDB_ORDER_COUNT
-		}
-		if f.Conjunctive {
-			facets[i].disjunctive = 0
 		}
 	}
 

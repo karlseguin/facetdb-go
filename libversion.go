@@ -5,4 +5,4 @@ package facetdb
 // The build of the libraries in lib/ this package links: the facetdb release
 // (or "local") and their checksum. When they change, it does too, and so do
 // the programs that use the package.
-const LibVersion = "v0.0.3+73952180324d200a"
+const LibVersion = "v0.0.4+4a9493234125feff"
