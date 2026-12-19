@@ -45,6 +45,9 @@ const (
 // The longest payload, in bytes.
 const MaxPayloadLen = C.FACETDB_MAX_PAYLOAD_LEN
 
+// Config.PayloadCacheSize when it's 0: 64MB.
+const DefaultPayloadCacheSize = C.FACETDB_DEFAULT_PAYLOAD_CACHE_SIZE
+
 // What a document's payload is. It isn't stored: it only decides what writes
 // check and whether queries can return payloads in JSON.
 type PayloadMode uint8
@@ -109,6 +112,11 @@ type Config struct {
 	IDMode         IDMode
 	Sync           Sync
 	PayloadMode    PayloadMode
+	// The most memory, in bytes, that recently returned payloads are kept in,
+	// so that queries don't read them from SQLite again. 0 for
+	// DefaultPayloadCacheSize, negative for no cache. An update only drops the
+	// payloads it changes.
+	PayloadCacheSize int64
 }
 
 type Facet struct {
@@ -245,6 +253,7 @@ func Open(config Config) (*DB, error) {
 		id_mode:             C.uint8_t(config.IDMode),
 		sync:                C.uint8_t(config.Sync),
 		payload_mode:        C.uint8_t(config.PayloadMode),
+		payload_cache_size:  C.int64_t(config.PayloadCacheSize),
 	}
 	var ptr *C.facetdb_database
 	if err := check(C.facetdb_open(&c, &ptr)); err != nil {

@@ -448,6 +448,25 @@ func TestPayloads(t *testing.T) {
 	}
 }
 
+// Whatever the cache size, an update's payloads replace the ones returned
+// before it.
+func TestPayloadCacheSize(t *testing.T) {
+	for _, size := range []int64{0, -1, 1 << 20} {
+		db := open(t, Config{PayloadCacheSize: size})
+		for _, want := range []string{"one", "two"} {
+			ok(t, db.Insert(1, []Facet{{"color", "red"}}, []byte(want)))
+			ok(t, db.Update())
+			// twice: the second can come from the cache
+			for range 2 {
+				r := query(t, db, Query{Limit: 10, Payloads: true})
+				if len(r.Payloads) != 1 || string(r.Payloads[0]) != want {
+					t.Fatalf("size %d: %q, want %q", size, r.Payloads, want)
+				}
+			}
+		}
+	}
+}
+
 func TestPayloadsMapped(t *testing.T) {
 	db := open(t, Config{IDMode: IDMapped})
 	payload := []byte{0, 1, 2, 0xff}
